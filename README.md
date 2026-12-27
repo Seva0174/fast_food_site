@@ -1,25 +1,50 @@
-## Fonctionnalité :
+# Taco Burger
 
-- Voir la carte
-- Système de compte via par **mail** (avec verif du mail)
-- Commander :
-    - confirmation d'une commande envoie par mail
-    - mail quand la commande est prete ou en cours de livraison
-- commande **Click & collect** ou **Livraison**
-- Gestion des stocks avec gestion des **épuisement**
-- Adaptation du site **mobile** et **PC**
-- Panel **admin** avec states :
-    - vente
-    - prix des commandes des matières
-    - salarié avec leur heures et salaire
-    - modifie la carte
-- Panel de gestion des commande des clients:
-    - accès par employé et admin
-    - changement du status de la commande (système de **pooling**)
-- pouvoir modifier la composition de son burger style mcdo
-- Page Client :
-    - Info perso + adresse
-    - commande en cours et passé avec leur détaille
+Site de commande en ligne pour un fast food fictif, réalisé dans le cadre d'un projet de formation. Les clients composent leur repas et le commandent en click & collect ou en livraison. L'équipe du restaurant suit les commandes, et l'administrateur gère la carte, les stocks, les fournisseurs et le personnel.
+
+![Page d'accueil de Taco Burger](docs/images/accueil.png)
+
+## Fonctionnalités
+
+Côté client :
+
+- carte par catégories, avec les produits épuisés ou indisponibles signalés
+- personnalisation des produits (viande, sauces, suppléments) et menus à composer
+- panier utilisable sans compte, conservé après la connexion
+- inscription avec activation du compte par email
+- commande en click & collect ou en livraison, sans paiement en ligne
+- suivi des commandes en cours et historique
+
+Côté restaurant :
+
+- file des commandes actualisée toutes les 30 secondes, avec changement de statut (employés et administrateurs)
+- gestion de la carte : produits, recettes, options et menus
+- stocks déduits à chaque commande et recrédités en cas d'annulation
+- commandes aux fournisseurs et import de leur catalogue en CSV
+- équipe : comptes, heures travaillées et calcul du salaire mensuel
+- statistiques de vente, de dépenses et de masse salariale, au total ou par période
+
+| Personnalisation d'un produit | Gestion des commandes |
+|---|---|
+| ![Choix des options d'un tacos](docs/images/personnalisation.png) | ![File des commandes côté employé](docs/images/gestion-commandes.png) |
+
+| Statistiques | Panier sur mobile |
+|---|---|
+| ![Statistiques de vente](docs/images/admin-statistiques.png) | <img src="docs/images/mobile-panier.png" alt="Panier ouvert sur mobile" width="260"> |
+
+## Lancer le projet
+
+Il faut Docker avec Docker Compose.
+
+```bash
+git clone https://github.com/Seva0174/fast_food_site.git
+cd fast_food_site
+docker compose up --build
+```
+
+Le site est ensuite sur <http://localhost:3000>. Les emails envoyés par l'application arrivent dans Mailhog, sur <http://localhost:8025>. La base est créée et remplie avec des données de démonstration au premier lancement.
+
+Pour travailler sur le code sans Docker, suivre le [guide d'installation](docs/installation.md#sans-docker).
 
 ## Comptes de démonstration
 
@@ -33,139 +58,31 @@ Ces comptes sont créés par `sql/insert.sql`. Ils sont vérifiés et utilisent 
 
 Ces identifiants ne servent qu'à la démonstration locale : ne pas les réutiliser sur un déploiement public.
 
-## Architecture du site avec fonctionnalité:
+## Technologies
 
-### Barre de navigation :
+| Partie | Outils |
+|---|---|
+| Frontend | React 19, Vite 8, React Router 7, Tailwind CSS 4, shadcn/ui, axios, Recharts |
+| Backend | Java 17, Spring Boot 3.2 (Web, Security, Data JPA, Mail), JWT |
+| Base de données | PostgreSQL 16 |
+| Emails en local | Mailhog |
+| Déploiement | Docker Compose, Nginx |
 
-- [x]  bouton d’authentification
-- [x]  bouton de deconnexion
-- [x]  bouton pour passer une commande
-- [x]  Bouton page d’accueil
-- [x]  bouton pour page user
-- [x]  bouton admin
-- [x]  bouton pour coté employe
+## Documentation
 
-### Footer:
+- [Installation](docs/installation.md) : avec ou sans Docker, configuration, problèmes courants
+- [Architecture](docs/architecture.md) : conteneurs, organisation du code, authentification, cycle de vie d'une commande
+- [API REST](docs/api.md) : routes, droits d'accès et exemples
+- [Base de données](docs/base-de-donnees.md) : schéma, contraintes et scripts SQL
+- [Guide d'utilisation](docs/guide-utilisation.md) : parcours client, employé et administrateur
 
-- [x]  retour au début de la page d’accueil ( avoir si je garde le navbar au scroll)
-- [x]  contact a un admin
-- [x]  Copyright
-- [x]  les mentions légals
+## Organisation du dépôt
 
-### Page d'accueil (/) :
-
-- [x]  Catalogue des produits filtrable par catégories (Burgers, Boissons, Desserts, etc.).
-- [x]  Carte pour chaque produit avec un bouton “Ajouter au panier”
-- [x]  **Panier:**
-    - **Version pc:** Un tiroir (Sheet Shadcn) ou une sidebar Panier accessible directement à droite de l'écran pour voir ses articles en temps réel.
-    - **Version Mobile:** un bouton pour voir le panier ("Bottom Sheet")
-    - [x]  Creer la composition d’un produit a l’ajout
-    - [x]  Modifier la composition d’un produit qui a des options qui est dans le panier
-
-### Page Connexion / Inscription (/login & /register) :
-
-- [x]  Accessible depuis la NavBar, ou déclenchée si l'utilisateur veut valider son panier.
-- [x]  formulaire de connexion
-- [x]  formulaire d’inscription
-
-### Page Validation de Commande (/checkout) :
-
-- [x]  Protégée : demande la connexion si nécessaire.
-- [x]  choix entre click & collect ou livraison
-- [x]  Saisie de l'adresse de livraison (rue, ville, code_postal), si livraison
-- [x]  confirmation finale.
-- [x]  Afficher les option choisit d’un produit si en possède
-- [x]  envoie un email avec le recap de la commande (avec suplément …)
-
-### Page User :
-
-- [x]  info User
-- [x]  adresse par défault
-- [x]  commande en cours et passé (avec détail des commandes et supplément )
-
-### Page admin:
-
-- [x]  Sous page gestion des employé
-    - [x]  Afficher nom + salaire + metier + mail
-    - [x]  ajouter un employé avec un mail special  “***@tacoburger.fr” ?**
-    - [x]  Virer un employé
-    - [x]  modifier salaire
-    - [x]  sauvegarde du nombre d’heure d’un jour
-    - [x]  gérer les horaires d’un employé
-    - [x]  Calcul salaire mensuel d’un employee
-    - [x]  Gestion des droits
-- [x]  Sous page commande fournisseur + stocks
-    - [x]  Voir le catalogue d’un fournisseur
-    - [x]  commander chez un fournisseur
-    - [x]  Ajouter un catalogue csv
-    - [x]  suivie des commandes fournisseur (avec changement de status)
-    - [x]  Voir détail des commandes fournisseurs
-- [x]  Sous page stocks et composition produit de la carte
-    - [x]  Afficher les matieres premieres +quantité en stock
-    - [x]  ajouter/supprimer une matiere premiere
-    - [x]  Securiser la supression par rapport au catalogue ou carte des produits ou commandes fournisseur
-- [x]  Sous page Statistique :
-    - [x]  Chiffres d’affaire
-    - [x]  nombre de commande selon jour ou semaine
-    - [x]  prix d’un panier moyen
-    - [x]  Dépenses Approvisionnement
-    - [x]  Masse salarial
-    - [x]  Top des ventes
-    - [x]  adapté les stats selon une periode ou global
-- [x]  Sous page Gestion de la carte du fast food
-    - [x]  Afficher tout les produits
-    - [x]  Ajouter un produit a la carte
-    - [x]  Enlever un produit de la carte
-    - [x]  Modifier un produit de la carte (prix, nom …)
-    - [x]  rendre un produit disponible ou pas
-    - [x]  pouvoir modifier la compsition d’un produit de la carte
-    - [x]  creer et modifier les options d’un produit
-
-### Page employé :
-
-- [x]  afficher les commandes avec les produits et ces options
-- [x]  modifier le status de la commande
-- [x]  Donné l’accès au admin
-- [x]  envoyer un mail quand une commande est recupérable ou en cours de livraison
-
-## Tecno:
-
-- **Frontend :** React
-- **CSS**: Tailwind + shadcn/ui
-- **Backend:** Spring
-- **BDD:** PostgreSQL
-- **Docker**
-- **Service Mail:** Mailhog
-- **Gestion de version** git et maven
-
-## A faire :
-
-- Rendre plus beau le front en ajoutant des images et des design (deja exisant ou pas)
-- Tester toute les fonctionnalités pour trouver les bug
-- Docker
-- Faire la doc sur github
-
-## Plan
-
-1. Faire le plan de la base de donné sur draw.io
-2. Creer la base de donné
-3. Backend
-    1. Configuration initiale du projet Spring
-    2. Modélisation des Entités JPA & Repositories
-    3. Sécurité & Authenticité (JWT & Mail)
-    4. Gestion du Menu (Carte & Catégories)
-    5. Gestion du Panier & des Commandes
-    6. Panel Administrateur & Statistiques
-4. Logique entre back et BD (gestion des stock, creation de compte ...)
-5. Mail verification par mail pour user (Mailtrap / Mailhog)
-6. Frontend simple
-7. Auth côté frontend
-    - Login/register
-    - stockage du token (JWT)
-    - protéger certaines pages
-8. Interface Admin
-    - ajouter/modifier produits
-    - voir commandes
-    - changer statut commande
-9. Rendre beau le frontend
-10. Dockeriser
+```text
+fast_food_backend/    API Spring Boot
+fast_food_frontend/   application React
+sql/                  création et remplissage de la base
+catalogue/            exemple de catalogue fournisseur en CSV
+docs/                 documentation, diagrammes draw.io et captures
+docker-compose.yml    lancement de l'ensemble
+```

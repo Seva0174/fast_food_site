@@ -1,16 +1,36 @@
-# React + Vite
+# Taco Burger : frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application React du site Taco Burger. Elle consomme l'API Spring du dossier [`fast_food_backend`](../fast_food_backend).
 
-Currently, two official plugins are available:
+## Commandes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Il faut Node.js 22, la version utilisée par l'image Docker.
 
-## React Compiler
+```bash
+npm install
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Le site s'ouvre sur <http://localhost:5173>. L'API doit tourner sur le port 8080 : le [guide d'installation](../docs/installation.md#sans-docker) explique comment la lancer.
 
-## Expanding the ESLint configuration
+| Commande | Effet |
+|---|---|
+| `npm run dev` | serveur de développement |
+| `npm run build` | build de production dans `dist/` |
+| `npm run preview` | sert le build en local |
+| `npm run lint` | analyse ESLint |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+La variable `VITE_API_URL` change l'adresse de l'API. Elle est lue au moment du build et vaut `http://localhost:8080/api` par défaut.
+
+## Structure de `src/`
+
+| Dossier | Contenu |
+|---|---|
+| `api/` | appels HTTP, un module par domaine |
+| `components/` | composants regroupés par domaine (`admin`, `commande`, `panier`, `modales`...) |
+| `context/` | utilisateur connecté et panier |
+| `hooks/` | logique React réutilisable |
+| `lib/` | fonctions sans React : statuts, prix, rôles, périodes |
+| `pages/` | une page par route |
+
+Les routes sont déclarées dans `App.jsx`. L'[architecture](../docs/architecture.md) décrit les rôles, la session et le lien avec l'API.

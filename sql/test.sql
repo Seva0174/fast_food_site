@@ -1,1 +1,0 @@
-UPDATE produit_menu SET image_url = '/img/tacos_simple.jpg' WHERE id = 1;
