@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Bouton } from '@/components/ui/bouton';
 import { ListeDeroulante } from '@/components/ui/liste';
-import { UNITES, UNITE_PAR_DEFAUT } from '@/lib/stock';
+import { UNITES, UNITE_PAR_DEFAUT, lireQuantiteSaisie } from '@/lib/stock';
 
 const classeChamp =
   'w-full min-h-10 rounded-lg border border-input bg-transparent px-3 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -16,7 +16,7 @@ export const FormulaireAjoutStock = ({ enCours, onAjouter, onFermer }) => {
 
   const soumettre = async (e) => {
     e.preventDefault();
-    const reussi = await onAjouter({ nom, quantite: Number(quantite), uniteMesure });
+    const reussi = await onAjouter({ nom, quantite: lireQuantiteSaisie(quantite), uniteMesure });
     if (reussi) onFermer();
   };
 

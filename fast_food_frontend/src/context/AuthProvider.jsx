@@ -1,7 +1,15 @@
-import { createContext, useCallback, useState } from 'react';
+import { createContext, useCallback, useEffect, useState } from 'react';
 import { loginApi } from '../api/authApi';
-import { effacerSession, lireToken, lireUtilisateur, sauvegarderSession } from '../lib/session';
+import {
+  EVENEMENT_SESSION_EXPIREE,
+  effacerSession,
+  lireToken,
+  lireUtilisateur,
+  sauvegarderSession,
+} from '../lib/session';
 
+// Le contexte est exporte avec son fournisseur : seul le rafraichissement a chaud (dev) en patit.
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -12,6 +20,17 @@ export const AuthProvider = ({ children }) => {
   // protegee demandee plus tard redevient une destination.
   const [deconnecte, setDeconnecte] = useState(false);
   const effacerDeconnexion = useCallback(() => setDeconnecte(false), []);
+
+  // Session refusee par l'API (voir api/axios.js) : on repasse en invite sans recharger la page.
+  // Ce n'est pas une deconnexion volontaire : la page protegee ouverte reste la destination apres reconnexion.
+  useEffect(() => {
+    const surSessionExpiree = () => {
+      setUser(null);
+      setToken(null);
+    };
+    window.addEventListener(EVENEMENT_SESSION_EXPIREE, surSessionExpiree);
+    return () => window.removeEventListener(EVENEMENT_SESSION_EXPIREE, surSessionExpiree);
+  }, []);
 
   const login = async (email, mdp) => {
     const data = await loginApi(email, mdp);

@@ -1,6 +1,6 @@
 import { construireChoixFormule, groupesFormuleDe } from './formule';
 import { groupesNonValides } from './options';
-import { estDisponible } from './produit';
+import { estDisponible, lienChoisissable } from './produit';
 
 // Une commande passee ne garde pas les identifiants des options ni des emplacements de menu
 // (seulement leurs noms) : ils sont retrouves par leur nom dans la carte actuelle.
@@ -28,7 +28,7 @@ const retrouverChoixMenu = (formule, composants, produits) => {
   for (const composant of composants) {
     const groupe = groupes.find((g) => g.nom === composant.nomGroupe);
     const lien = groupe?.produits.find((l) => l.idProduit === composant.produitId);
-    if (!groupe || !lien || !lien.estDispo) return null;
+    if (!groupe || !lien || !lienChoisissable(lien)) return null;
 
     const optionIds = retrouverOptions(trouverProduit(produits, composant.produitId), composant.options);
     if (!optionIds) return null;

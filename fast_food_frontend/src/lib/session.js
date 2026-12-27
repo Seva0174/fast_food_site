@@ -2,6 +2,9 @@
 const CLE_TOKEN = 'token';
 const CLE_UTILISATEUR = 'fastfood_user';
 
+// Emis quand l'API refuse le jeton (expire ou invalide) : AuthProvider repasse alors en mode invité.
+export const EVENEMENT_SESSION_EXPIREE = 'session-expiree';
+
 export const lireToken = () => localStorage.getItem(CLE_TOKEN) || null;
 
 // Renvoie l'utilisateur enregistre, ou null s'il n'y en a pas ou si l'enregistrement est illisible.

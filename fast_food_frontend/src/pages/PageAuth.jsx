@@ -20,20 +20,26 @@ const pointeurPrecis = () => window.matchMedia('(pointer: fine)').matches;
 
 const MESSAGE_INSCRIPTION_PAR_DEFAUT = 'Inscription réussie ! Vérifie ta boîte mail.';
 
+// Le mode suit l'adresse : /login pour la connexion, /register pour l'inscription.
+// Passer de l'un a l'autre change donc l'URL (lien partageable, bouton retour du navigateur).
 export const PageAuth = ({ inscription = false }) => {
-  const [estConnexion, setEstConnexion] = useState(!inscription);
+  const estConnexion = !inscription;
   useTitrePage(estConnexion ? 'Connexion' : 'Créer un compte');
-  const [formulaire, setFormulaire] = useState(FORMULAIRE_VIDE);
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Apres une inscription, /login s'ouvre avec le message de succes et l'email deja saisi
+  const [formulaire, setFormulaire] = useState(() => ({
+    ...FORMULAIRE_VIDE,
+    email: location.state?.email ?? '',
+  }));
   const [erreur, setErreur] = useState('');
-  const [succes, setSucces] = useState('');
+  const [succes, setSucces] = useState(location.state?.succesInscription ?? '');
   const [chargement, setChargement] = useState(false);
 
   const { login, effacerDeconnexion } = useContext(AuthContext);
   // Arrivee ici apres une deconnexion : c'est fait, les prochaines pages protegees redeviennent des destinations
   useEffect(() => effacerDeconnexion(), [effacerDeconnexion]);
   const { totalPrix, totalArticles } = useContext(ContextePanier);
-  const navigate = useNavigate();
-  const location = useLocation();
 
   // Page d'origine transmise par ProtectedRoute (ex : /commander depuis le panier)
   const depuis = location.state?.depuis;
@@ -41,11 +47,9 @@ export const PageAuth = ({ inscription = false }) => {
 
   const modifierChamp = (nom, valeur) => setFormulaire((prev) => ({ ...prev, [nom]: valeur }));
 
-  const basculerMode = () => {
-    setEstConnexion((connexion) => !connexion);
-    setErreur('');
-    setSucces('');
-  };
+  // La page d'origine (depuis) est gardee pour revenir au panier apres la connexion
+  const basculerMode = () =>
+    navigate(estConnexion ? '/register' : '/login', { state: depuis ? { depuis } : undefined });
 
   const valider = async (e) => {
     e.preventDefault();
@@ -65,8 +69,10 @@ export const PageAuth = ({ inscription = false }) => {
         navigate(destinationApresConnexion(utilisateur, depuis), { replace: true });
       } else {
         const message = await registerApi(formulaire.nom, formulaire.email, formulaire.mdp);
-        setSucces(message || MESSAGE_INSCRIPTION_PAR_DEFAUT);
-        setEstConnexion(true);
+        navigate('/login', {
+          replace: true,
+          state: { depuis, email: formulaire.email, succesInscription: message || MESSAGE_INSCRIPTION_PAR_DEFAUT },
+        });
       }
     } catch (err) {
       setErreur(extraireMessageErreur(err) ?? MESSAGE_ERREUR_PAR_DEFAUT);

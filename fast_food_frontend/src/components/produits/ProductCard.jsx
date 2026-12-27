@@ -3,7 +3,7 @@ import { Check, ShoppingBag } from 'lucide-react';
 import { ContextePanier } from '../../context/ContextePanier';
 import { Bouton } from '../ui/bouton';
 import { Badge } from '../ui/badge';
-import { estPersonnalisable, estDisponible, aDesOptions } from '../../lib/produit';
+import { estPersonnalisable, estDisponible, estEpuise, aDesOptions } from '../../lib/produit';
 import { formaterPrix } from '../../lib/prix';
 
 // Un seul verbe sur toutes les cartes : « Ajouter ». Un produit a options l'annonce a cote du prix
@@ -57,7 +57,7 @@ export const ProductCard = ({ produit, onOpenModal }) => {
 
         {!disponible && (
           <div className="absolute inset-0 flex items-center justify-center bg-background/70 font-semibold text-foreground">
-            {produit.estDispo ? 'Indisponible' : 'Épuisé'}
+            {!produit.estDispo || estEpuise(produit) ? 'Épuisé' : 'Indisponible'}
           </div>
         )}
       </div>

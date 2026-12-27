@@ -228,9 +228,10 @@ CREATE TABLE option_groupe (
 CREATE TABLE option_item (
     id                  BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_groupe           BIGINT NOT NULL REFERENCES option_groupe(id) ON DELETE CASCADE,
-    id_matiere          BIGINT NOT NULL REFERENCES stock_matiere_premiere(id) ON DELETE RESTRICT,
+    -- Matiere et quantite facultatives : une option comme « Sans oignon » ne deduit rien du stock
+    id_matiere          BIGINT REFERENCES stock_matiere_premiere(id) ON DELETE RESTRICT,
     nom                 VARCHAR(100) NOT NULL,
-    quantite_deduite    NUMERIC(10,3) NOT NULL DEFAULT 1,
+    quantite_deduite    NUMERIC(10,3) DEFAULT 1,
     surcout             NUMERIC(8,2) NOT NULL DEFAULT 0.00
 );
 

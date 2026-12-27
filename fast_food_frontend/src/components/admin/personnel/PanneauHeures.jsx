@@ -146,7 +146,7 @@ export const PanneauHeures = ({ heures, chargement, periode, afficher, ajouter, 
               type="number"
               min="0"
               max="59"
-              step="5"
+              step="1"
               value={saisieMinutes}
               onChange={(e) => setSaisieMinutes(e.target.value)}
               aria-invalid={Boolean(erreur)}

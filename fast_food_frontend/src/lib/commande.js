@@ -169,19 +169,23 @@ const correspondStatut = (commande, statut) => {
   return commande.status === statut;
 };
 
-// Filtre par statut, type de retrait et recherche (numero de commande ou nom du client).
+// Type de retrait et recherche (numero de commande ou nom du client), sans tenir compte du statut.
+const correspondTypeEtRecherche = (commande, typeRetrait, terme) => {
+  const matchType = typeRetrait === FILTRE_TYPE_TOUS || commande.typeRetrait === typeRetrait;
+  const matchRecherche =
+    terme === '' ||
+    String(commande.id).includes(terme) ||
+    commande.nomClient?.toLowerCase().includes(terme);
+  return matchType && matchRecherche;
+};
+
+// Filtre par statut, type de retrait et recherche.
 export const filtrerCommandes = (commandes, { statut, typeRetrait, recherche }) => {
   const terme = recherche.trim().toLowerCase();
-
-  return commandes.filter((commande) => {
-    const matchType = typeRetrait === FILTRE_TYPE_TOUS || commande.typeRetrait === typeRetrait;
-    const matchRecherche =
-      terme === '' ||
-      String(commande.id).includes(terme) ||
-      commande.nomClient?.toLowerCase().includes(terme);
-
-    return correspondStatut(commande, statut) && matchType && matchRecherche;
-  });
+  return commandes.filter(
+    (commande) =>
+      correspondStatut(commande, statut) && correspondTypeEtRecherche(commande, typeRetrait, terme)
+  );
 };
 
 // Tri par date de creation, sans modifier le tableau d'origine.
@@ -211,8 +215,14 @@ export const apercuArticles = (commande, maximum = 3) => ({
   reste: Math.max(0, commande.items.length - maximum),
 });
 
-// Compteurs affiches sur les filtres.
-export const compterCommandes = (commandes) => ({
+// Compteurs affiches sur les filtres de statut : ils suivent le type de retrait et la recherche choisis,
+// pour que « En cours (5) » corresponde aux 5 cartes affichees.
+export const compterCommandes = (commandes, { typeRetrait = FILTRE_TYPE_TOUS, recherche = '' } = {}) => {
+  const terme = recherche.trim().toLowerCase();
+  return compterListe(commandes.filter((c) => correspondTypeEtRecherche(c, typeRetrait, terme)));
+};
+
+const compterListe = (commandes) => ({
   enCours: commandes.filter(estEnCours).length,
   terminees: commandes.filter(estTerminee).length,
   parStatut: Object.fromEntries(

@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fast_food.entite.Commande;
@@ -23,9 +24,13 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    // Adresse du site (front) : le lien d'activation ouvre la page /verification du site, pas l'API
+    @Value("${application.frontend.url:http://localhost:5173}")
+    private String urlFrontend;
+
     @Async
     public void envoyerMailVerification(String emailDestinataire, String token) {
-        String lien = "http://localhost:8080/api/auth/verify?token=" + token;
+        String lien = urlFrontend + "/verification?token=" + token;
 
         try {
             MimeMessage message = mailSender.createMimeMessage();

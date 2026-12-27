@@ -22,9 +22,21 @@ export const adresseVersCommande = ({ rue, ville, codePostal }) => ({
   cpCodePostal: codePostal ?? '',
 });
 
-// Enregistre l'adresse par defaut du compte ({ rue, ville, codePostal }).
+// Enregistre l'adresse par defaut du compte ({ rue, ville, codePostal }), sans espaces superflus.
 export const enregistrerAdresse = (idUser, { rue, ville, codePostal }) =>
-  localStorage.setItem(`adresse_user_${idUser}`, JSON.stringify({ rue, ville, codePostal }));
+  localStorage.setItem(
+    `adresse_user_${idUser}`,
+    JSON.stringify({ rue: (rue ?? '').trim(), ville: (ville ?? '').trim(), codePostal: (codePostal ?? '').trim() })
+  );
+
+// Adresse envoyee au backend : les espaces autour des champs (saisie, remplissage automatique)
+// sont retires, sinon "75001 " serait refuse par le serveur alors que le formulaire l'accepte.
+export const nettoyerAdresse = ({ cpRue, cpVille, cpCodePostal }) => ({
+  cpRue: cpRue.trim(),
+  cpVille: cpVille.trim(),
+  cpCodePostal: cpCodePostal.trim(),
+});
+
 // Verifie une adresse de livraison ({ cpRue, cpVille, cpCodePostal }).
 // Renvoie un objet { champ: message } ; vide si l'adresse est complete.
 export const verifierAdresse = ({ cpRue, cpVille, cpCodePostal }) => {

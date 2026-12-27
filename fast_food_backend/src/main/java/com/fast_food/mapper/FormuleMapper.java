@@ -56,6 +56,7 @@ public class FormuleMapper {
             response.setPrixProduit(produit.getPrix());
             response.setImageUrl(produit.getImageUrl());
             response.setEstDispo(produit.isEstDispo());
+            response.setEnStock(produit.recetteEnStock());
         }
         return response;
     }

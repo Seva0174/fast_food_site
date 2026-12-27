@@ -1,11 +1,13 @@
 import api from './axios';
+import { nettoyerAdresse } from '../lib/adresse';
 
 export const passerCommandeApi = async (typeRetrait, adresse) => {
+  const livraison = typeRetrait === 'livraison' ? nettoyerAdresse(adresse) : null;
   const payload = {
     typeRetrait,
-    cpRue: typeRetrait === 'livraison' ? adresse.cpRue : null,
-    cpVille: typeRetrait === 'livraison' ? adresse.cpVille : null,
-    cpCodePostal: typeRetrait === 'livraison' ? adresse.cpCodePostal : null,
+    cpRue: livraison?.cpRue ?? null,
+    cpVille: livraison?.cpVille ?? null,
+    cpCodePostal: livraison?.cpCodePostal ?? null,
   };
 
   const response = await api.post('/commandes', payload);

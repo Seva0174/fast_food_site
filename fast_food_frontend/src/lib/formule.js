@@ -1,5 +1,6 @@
 import { estRadio, estSousMinimum, groupesNonValides } from './options';
 import { formaterPrix } from './prix';
+import { lienChoisissable } from './produit';
 
 // Options d'un produit, telles que renvoyees par l'API : chaque groupe contient "options".
 const optionsDuProduit = (produit) => produit?.groupesOptions ?? [];
@@ -101,7 +102,7 @@ export const groupesOptionsEnErreur = (etape, selections) => {
 };
 
 export const basculerProduitChoisi = (selections, groupe, lien) => {
-  if (!lien.estDispo) return selections;
+  if (!lienChoisissable(lien)) return selections;
 
   const actuels = choixDuGroupe(selections, groupe);
   const dejaChoisi = actuels.some((c) => c.idProduit === lien.idProduit);

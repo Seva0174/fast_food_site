@@ -44,4 +44,15 @@ public class ProduitMenu {
     private String nom;
     private boolean estDispo;
     private boolean estFormule;
+
+    // Vrai si le stock actuel couvre la recette d'une portion (un produit sans recette est toujours en stock).
+    // Les options ne sont pas prises en compte : leur stock est verifie a la commande.
+    public boolean recetteEnStock() {
+        if (recette == null) {
+            return true;
+        }
+        return recette.stream().allMatch(r -> r.getMatierePremiere() == null
+                || r.getQuantiteRequise() == null
+                || r.getMatierePremiere().getQuantite().compareTo(r.getQuantiteRequise()) >= 0);
+    }
 }

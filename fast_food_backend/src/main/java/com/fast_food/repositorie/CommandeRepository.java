@@ -15,6 +15,9 @@ import java.util.List;
 @Repository
 public interface CommandeRepository extends JpaRepository<Commande, Long> {
 
+    // Un utilisateur qui a deja commande ne peut pas etre supprime (historique des commandes)
+    boolean existsByUser(User user);
+
     @Query("SELECT DISTINCT c FROM Commande c LEFT JOIN FETCH c.user LEFT JOIN FETCH c.commandeProduits cp LEFT JOIN FETCH cp.produitMenu WHERE c.user = :user ORDER BY c.dateCreation DESC")
     List<Commande> findByUserOrderByDateCreationDesc(@Param("user") User user);
 

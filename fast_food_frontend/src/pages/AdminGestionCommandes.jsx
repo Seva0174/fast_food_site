@@ -58,7 +58,7 @@ export const AdminGestionCommandes = () => {
     [commandes, filtres, ordre]
   );
 
-  const compteurs = useMemo(() => compterCommandes(commandes), [commandes]);
+  const compteurs = useMemo(() => compterCommandes(commandes, filtres), [commandes, filtres]);
   const idProchaine = useMemo(() => prochaineCommande(commandesAffichees), [commandesAffichees]);
 
   // Stable grace a useCallback : CommandeCard (memo) ne se redessine pas inutilement.

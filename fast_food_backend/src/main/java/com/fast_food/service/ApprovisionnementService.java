@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -119,8 +120,14 @@ public class ApprovisionnementService {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
             boolean isFirstLine = true;
+            int numeroLigne = 0;
 
             while ((line = reader.readLine()) != null) {
+                numeroLigne++;
+                // Excel ajoute souvent un BOM UTF-8 au debut du fichier
+                if (numeroLigne == 1 && line.startsWith("\uFEFF")) {
+                    line = line.substring(1);
+                }
                 if (line.trim().isEmpty()) continue;
 
                 // Sauter l'en-tête (ex: nom;prix) s'il existe
@@ -130,11 +137,18 @@ public class ApprovisionnementService {
                 }
                 isFirstLine = false;
 
-                String[] data = line.split("[;,]");
-                if (data.length < 2) continue;
+                // Separateur ";" (format Excel francais, ou le prix peut s'ecrire 1,50).
+                // Sans ";", on coupe a la premiere virgule seulement : "Tomate,1.50" et "Tomate,1,50" restent lisibles.
+                String[] data = line.contains(";") ? line.split(";") : line.split(",", 2);
+                if (data.length < 2) {
+                    throw new IllegalArgumentException("Ligne " + numeroLigne + " : il faut un nom et un prix séparés par « ; ».");
+                }
 
                 String nomMatiere = data[0].trim();
-                BigDecimal prixUnitaire = new BigDecimal(data[1].trim().replace(",", "."));
+                BigDecimal prixUnitaire = lirePrixCsv(data[1], numeroLigne);
+                if (nomMatiere.isEmpty()) {
+                    throw new IllegalArgumentException("Ligne " + numeroLigne + " : le nom de la matière première est vide.");
+                }
 
                 // Trouver ou créer la matière première dans le stock de la cuisine
                 StockMatierePremiere stock = stockMatierePremiereRepository.findByNomIgnoreCase(nomMatiere)
@@ -153,13 +167,28 @@ public class ApprovisionnementService {
                 nouveauxArticles.add(catalogueFournisseurRepository.save(article));
             }
 
-        } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de la lecture du fichier CSV : " + e.getMessage(), e);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Le fichier CSV n'a pas pu être lu.", e);
         }
 
         return nouveauxArticles.stream()
                 .map(catalogueFournisseurMapper::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    // Prix d'une ligne du CSV : virgule ou point decimal, strictement positif.
+    private BigDecimal lirePrixCsv(String texte, int numeroLigne) {
+        String nettoye = texte.trim().replace("€", "").replace(" ", "").replace(",", ".");
+        BigDecimal prix;
+        try {
+            prix = new BigDecimal(nettoye);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Ligne " + numeroLigne + " : prix illisible « " + texte.trim() + " ».");
+        }
+        if (prix.signum() <= 0) {
+            throw new IllegalArgumentException("Ligne " + numeroLigne + " : le prix doit être supérieur à 0.");
+        }
+        return prix;
     }
 
     // --- COMMANDES D'ACHAT ---

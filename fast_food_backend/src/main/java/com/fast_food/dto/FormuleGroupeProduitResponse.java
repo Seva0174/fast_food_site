@@ -13,5 +13,6 @@ public class FormuleGroupeProduitResponse {
     private BigDecimal prixProduit;
     private String imageUrl;
     private boolean estDispo;
+    private boolean enStock = true;
     private BigDecimal surcout;
 }

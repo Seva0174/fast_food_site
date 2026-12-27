@@ -45,7 +45,7 @@ export function VuePersonnel() {
   const demanderSuppression = async (employe) => {
     const confirme = await confirmer({
       titre: "Retirer de l'équipe ?",
-      message: `Le compte de ${employe.nom} sera supprimé et ne permettra plus de se connecter. Cette action est irréversible.`,
+      message: `${employe.nom} perdra tout accès à l'espace staff et admin. Son compte est supprimé, ou gardé comme compte client s'il a déjà passé des commandes (pour conserver leur historique). Cette action est irréversible.`,
       libelleConfirmer: "Retirer de l'équipe",
       libelleRefuser: 'Garder',
       destructif: true,

@@ -18,6 +18,8 @@ import {
   supprimerArticle,
 } from '../lib/panier';
 
+// Le contexte est exporte avec son fournisseur : seul le rafraichissement a chaud (dev) en patit.
+// eslint-disable-next-line react-refresh/only-export-components
 export const ContextePanier = createContext();
 
 const CLE_PANIER_INVITE = 'panier_invite';
@@ -227,13 +229,19 @@ export const FournisseurPanier = ({ children }) => {
       if (!itemExistant) return;
 
       try {
-        await ajouterProduitApi(
+        const apresAjout = await ajouterProduitApi(
           itemExistant.produitId,
           itemExistant.quantite,
           optionItemIds,
           choixFormule
         );
-        const data = await supprimerItemApi(itemId);
+        // Composition inchangee : le backend a fusionne l'ajout dans la ligne d'origine.
+        // On remet sa quantite au lieu de la supprimer (sinon l'article disparaitrait).
+        const ligneOrigine = apresAjout?.items?.find((i) => i.id === itemId);
+        const fusionneDansOrigine = ligneOrigine && ligneOrigine.quantite > itemExistant.quantite;
+        const data = fusionneDansOrigine
+          ? await modifierQuantiteApi(itemId, itemExistant.quantite)
+          : await supprimerItemApi(itemId);
         await mettreAJourPanier(data);
       } catch (error) {
         console.error('Erreur lors de la modification du produit :', error);

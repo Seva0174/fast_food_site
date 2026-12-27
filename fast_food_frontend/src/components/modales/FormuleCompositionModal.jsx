@@ -7,6 +7,7 @@ import { GroupeOptions } from './GroupeOptions';
 import { useAssemblageMenu } from '../../hooks/useAssemblageMenu';
 import { choixDuGroupe, groupesOptionsEnErreur, messageGroupeOptions } from '../../lib/formule';
 import { decrireRegle } from '../../lib/options';
+import { lienChoisissable } from '../../lib/produit';
 
 const BarreProgression = ({ valeur }) => (
   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-accent">
@@ -43,7 +44,7 @@ const EtapeEmplacement = ({ groupe, choisis, erreur, onChoisir }) => {
         >
           {groupe.produits.map((lien) => {
             const estCoche = choisis.some((c) => c.idProduit === lien.idProduit);
-            const indisponible = !lien.estDispo;
+            const indisponible = !lienChoisissable(lien);
             const maxAtteint = !rond && !estCoche && choisis.length >= groupe.maxSelection;
 
             return (

@@ -27,4 +27,13 @@ public interface StockMatierePremiereRepository extends JpaRepository<StockMatie
         WHERE s.id = :id AND s.quantite >= :quantite
     """)
     int decrementStock(@Param("id") Long id, @Param("quantite") BigDecimal quantite);
+
+    // Remise en stock (annulation d'une commande), en une seule requete pour ne pas ecraser un decrement concurrent
+    @Modifying
+    @Query("""
+        UPDATE StockMatierePremiere s
+        SET s.quantite = s.quantite + :quantite
+        WHERE s.id = :id
+    """)
+    int incrementStock(@Param("id") Long id, @Param("quantite") BigDecimal quantite);
 }

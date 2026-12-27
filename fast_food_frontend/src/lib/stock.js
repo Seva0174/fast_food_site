@@ -79,6 +79,13 @@ export const DESCRIPTION_SEUILS = `${formaterQuantite(SEUILS_ALERTE.unite, 'unit
   'ml'
 )}), ${formaterQuantite(SEUILS_ALERTE.tranche, 'tranche')}`;
 
+// Quantité saisie dans un champ : un champ vide donne NaN (et non 0, comme Number('')),
+// pour qu'il soit refusé au lieu de vider le stock. Accepte la virgule décimale.
+export const lireQuantiteSaisie = (texte) => {
+  const nettoye = String(texte ?? '').trim().replace(',', '.');
+  return nettoye === '' ? Number.NaN : Number(nettoye);
+};
+
 // Renvoie le message d'erreur d'une matière première invalide, ou null si elle est valide.
 export const erreurNouveauStock = ({ nom, quantite }) => {
   if (!nom.trim()) return 'Le nom de la matière première est obligatoire';

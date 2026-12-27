@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // .playwright-mcp : scripts et traces des tests navigateur, hors du code du site
+  globalIgnores(['dist', '.playwright-mcp']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [

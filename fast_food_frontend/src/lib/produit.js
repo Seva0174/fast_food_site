@@ -1,6 +1,22 @@
-// Un menu n'est vendable que si chacun de ses emplacements a encore un produit disponible.
+// Produit d'un emplacement de menu que le client peut choisir : en vente et en stock.
+export const lienChoisissable = (lien) => lien.estDispo && lien.enStock !== false;
+
+// Chaque emplacement obligatoire du menu propose encore au moins un produit choisissable.
+const emplacementsChoisissables = (produit) =>
+  (produit.groupesFormule ?? []).every(
+    (groupe) => groupe.minSelection <= 0 || (groupe.produits ?? []).some(lienChoisissable)
+  );
+
+// Un produit est commandable s'il est en vente et que le stock couvre sa recette.
+// Un menu l'est si chacun de ses emplacements a encore un produit disponible.
 export const estDisponible = (produit) =>
-  produit.estDispo && (!produit.estFormule || produit.formuleRealisable !== false);
+  produit.estDispo &&
+  produit.enStock !== false &&
+  (!produit.estFormule || (produit.formuleRealisable !== false && emplacementsChoisissables(produit)));
+
+// Rupture de stock : un ingredient de la recette manque, ou un emplacement du menu n'a plus rien en stock.
+export const estEpuise = (produit) =>
+  produit.enStock === false || (produit.estFormule && !emplacementsChoisissables(produit));
 
 export const aDesOptions = (produit) => produit.groupesOptions.length > 0;
 

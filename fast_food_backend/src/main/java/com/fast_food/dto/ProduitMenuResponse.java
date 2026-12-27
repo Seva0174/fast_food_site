@@ -14,6 +14,8 @@ public class ProduitMenuResponse {
     private BigDecimal prix;
     private String imageUrl;
     private Boolean estDispo;
+    // Faux quand un ingredient de la recette manque : le produit est "epuise" pour le client
+    private boolean enStock = true;
     private CategorieResponse categorie;
     private List<RecetteItemResponse> recette;
     private List<OptionGroupeResponse> groupesOptions;

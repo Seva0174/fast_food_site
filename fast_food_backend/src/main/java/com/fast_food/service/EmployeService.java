@@ -7,6 +7,7 @@ import com.fast_food.entite.User;
 import com.fast_food.exception.ResourceNotFoundException;
 import com.fast_food.mapper.EmployeHeureMapper;
 import com.fast_food.repositorie.EmployeHeureRepository;
+import com.fast_food.repositorie.CommandeRepository;
 import com.fast_food.repositorie.EmployeRepository;
 import com.fast_food.repositorie.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class EmployeService {
     private final EmployeRepository employeRepository;
     private final EmployeHeureRepository employeHeureRepository;
     private final UserRepository userRepository;
+    private final CommandeRepository commandeRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmployeHeureMapper employeHeureMapper;
     private static final String DOMAINE_EMAIL_PRO = "@tacoburger.fr";
@@ -177,10 +179,17 @@ public class EmployeService {
             throw new IllegalArgumentException("Vous ne pouvez pas supprimer votre propre compte.");
         }
 
-        if (employe.getUser() != null) {
-            userRepository.delete(employe.getUser());
-        } else {
+        User user = employe.getUser();
+        if (user == null) {
             employeRepository.delete(employe);
+        } else if (commandeRepository.existsByUser(user)) {
+            // Ses commandes doivent rester dans l'historique : on retire l'employe de l'equipe
+            // et son compte redevient un simple compte client (plus d'acces staff ni admin).
+            employeRepository.delete(employe);
+            user.setRole(User.Role.client);
+            userRepository.save(user);
+        } else {
+            userRepository.delete(user);
         }
     }
 

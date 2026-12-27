@@ -265,19 +265,77 @@ public class CommandeService {
         Commande commande = commandeRepository.findById(commandeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Commande non trouvée avec l'id : " + commandeId));
 
+        Commande.Status nouveauStatus;
         try {
-            Commande.Status nouveauStatus = Commande.Status.valueOf(request.getStatus().toLowerCase());
-            commande.setStatus(nouveauStatus);
+            nouveauStatus = Commande.Status.valueOf(request.getStatus().trim().toLowerCase());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Statut invalide : " + request.getStatus());
         }
+
+        Commande.Status ancienStatus = commande.getStatus();
+        if (nouveauStatus == ancienStatus) {
+            return commandeMapper.toResponse(commande);
+        }
+        if (!transitionAutorisee(commande, nouveauStatus)) {
+            throw new IllegalArgumentException("Impossible de passer la commande #" + commandeId
+                    + " de « " + ancienStatus + " » à « " + nouveauStatus + " ».");
+        }
+
+        commande.setStatus(nouveauStatus);
+        if (nouveauStatus == Commande.Status.annulee) {
+            remettreEnStock(commande);
+        }
         Commande commandeSauvegardee = commandeRepository.save(commande);
 
-        if (commandeSauvegardee.getStatus() == Commande.Status.prete) {
+        // Mail seulement quand la commande avance vers "prete" (pas sur un retour en arriere)
+        if (nouveauStatus == Commande.Status.prete && ancienStatus == Commande.Status.en_preparation) {
             emailService.envoyerMailChangementStatut(commandeSauvegardee);
         }
 
         return commandeMapper.toResponse(commandeSauvegardee);
+    }
+
+    // Parcours d'une commande : le statut final depend du mode de retrait.
+    private List<Commande.Status> parcours(Commande commande) {
+        Commande.Status statutFinal = commande.getTypeRetrait() == Commande.TypeRetrait.click_and_collect
+                ? Commande.Status.retiree
+                : Commande.Status.livree;
+        return List.of(Commande.Status.en_attente, Commande.Status.en_preparation, Commande.Status.prete, statutFinal);
+    }
+
+    // Autorise l'etape suivante, l'etape precedente (correction d'une erreur) et l'annulation d'une commande en cours.
+    // Une commande annulee est definitive : son stock a ete remis.
+    private boolean transitionAutorisee(Commande commande, Commande.Status nouveauStatus) {
+        List<Commande.Status> etapes = parcours(commande);
+        int actuel = etapes.indexOf(commande.getStatus());
+        if (actuel < 0) {
+            return false;
+        }
+        if (nouveauStatus == Commande.Status.annulee) {
+            return actuel < etapes.size() - 1;
+        }
+        int cible = etapes.indexOf(nouveauStatus);
+        return cible >= 0 && Math.abs(cible - actuel) == 1;
+    }
+
+    // Annulation : rend au stock la recette et les options de chaque ligne (les composants de menu sont des lignes a part)
+    private void remettreEnStock(Commande commande) {
+        for (CommandeMenu ligne : commande.getCommandeProduits()) {
+            BigDecimal facteur = BigDecimal.valueOf(ligne.getQuantite());
+
+            for (Recette recette : recetteRepository.findByProduitMenu(ligne.getProduitMenu())) {
+                stockRepository.incrementStock(recette.getMatierePremiere().getId(),
+                        recette.getQuantiteRequise().multiply(facteur));
+            }
+
+            for (CommandeItemOption cio : ligne.getOptions()) {
+                OptionItem option = cio.getOptionItem();
+                if (option != null && option.getMatierePremiere() != null && option.getQuantiteDeduite() != null) {
+                    stockRepository.incrementStock(option.getMatierePremiere().getId(),
+                            option.getQuantiteDeduite().multiply(facteur));
+                }
+            }
+        }
     }
 
     // Precharge options et composants en deux requetes, puis convertit les commandes.

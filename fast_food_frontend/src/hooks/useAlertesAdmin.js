@@ -20,6 +20,7 @@ export const useAlertesAdmin = () => {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement des donnees au montage (modele des hooks de donnees, voir CLAUDE.md)
     charger();
   }, [charger]);
 

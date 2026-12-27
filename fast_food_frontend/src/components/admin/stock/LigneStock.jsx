@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Pencil, Trash2, XCircle } from 'lucide-react';
 import { Bouton } from '@/components/ui/bouton';
 import { ListeDeroulante } from '@/components/ui/liste';
-import { ETAT_STOCK, UNITES, etatStock, formaterQuantite } from '@/lib/stock';
+import { ETAT_STOCK, UNITES, etatStock, formaterQuantite, lireQuantiteSaisie } from '@/lib/stock';
 
 const classeChamp =
   'min-h-10 w-full rounded-lg border border-input bg-transparent px-3 text-right text-sm tabular-nums focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -58,7 +58,7 @@ export const LigneStock = ({ stock, enEdition, editionAilleurs, desactive, onEdi
   };
 
   const sauvegarder = async () => {
-    const reussi = await onModifier(stock.id, { quantite: Number(quantite), uniteMesure: unite });
+    const reussi = await onModifier(stock.id, { quantite: lireQuantiteSaisie(quantite), uniteMesure: unite });
     if (reussi) terminerEdition();
   };
 

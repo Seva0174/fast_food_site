@@ -50,9 +50,11 @@ export const MainLayout = () => {
       <Footer />
 
       {/* Messages du panier : en bas de l'ecran, au-dessus de la barre du panier mobile
-          (bottom-24) et des modales ; le haut est occupe par la navbar et les categories */}
+          (bottom-24) et des modales ; le haut est occupe par la navbar et les categories.
+          Sur mobile, quand le panier (bottom sheet) ou une modale est ouvert, Radix pose
+          data-scroll-locked sur body : le message passe en haut pour ne pas cacher le total. */}
       {message && (
-        <div className="pointer-events-none fixed bottom-24 left-1/2 z-[70] w-full max-w-md -translate-x-1/2 px-4 lg:bottom-6">
+        <div className="pointer-events-none fixed bottom-24 left-1/2 z-[70] w-full max-w-md -translate-x-1/2 px-4 lg:bottom-6 max-lg:[body[data-scroll-locked]_&]:bottom-auto max-lg:[body[data-scroll-locked]_&]:top-4">
           <BandeauMessage
             message={message}
             className="shadow-xl shadow-black/40 animate-in fade-in slide-in-from-bottom-2 duration-200"

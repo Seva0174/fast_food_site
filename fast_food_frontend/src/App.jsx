@@ -9,6 +9,7 @@ import { PageCommande } from './pages/PageCommande';
 import { PageUser } from './pages/PageUser';
 import { MentionsLegales } from './pages/MentionsLegales';
 import { PageIntrouvable } from './pages/PageIntrouvable';
+import { PageVerification } from './pages/PageVerification';
 import { AdminGestionCommandes } from './pages/AdminGestionCommandes';
 import AdminPage from './pages/AdminPage';
 import { ROLE, ROLES_STAFF } from './lib/roles';
@@ -25,6 +26,7 @@ function App() {
               <Route path="/login" element={<PageAuth />} />
               <Route path="/register" element={<PageAuth inscription />} />
               <Route path="/mentions-legales" element={<MentionsLegales />} />
+              <Route path="/verification" element={<PageVerification />} />
 
               {/* Routes reservees aux utilisateurs connectes */}
               <Route element={<ProtectedRoute />}>

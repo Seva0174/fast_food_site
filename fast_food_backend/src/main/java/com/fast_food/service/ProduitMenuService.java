@@ -144,6 +144,7 @@ public class ProduitMenuService {
         }).collect(Collectors.toList());
 
         response.setRecette(recetteResponses);
+        response.setEnStock(produit.recetteEnStock());
 
         // Informations propres aux formules
         response.setEstFormule(produit.isEstFormule());
