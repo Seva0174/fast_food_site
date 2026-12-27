@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-ssr
+.vite
+.env*
+*.log
+.git
+.claude
+.playwright-mcp
+.impeccable
+.vscode
+Dockerfile
+.dockerignore

@@ -1,0 +1,64 @@
+# Lancement : docker compose up --build
+# Site : http://localhost:3000  ·  Emails (Mailhog) : http://localhost:8025
+# Les valeurs par défaut conviennent au développement local.
+# Pour les changer, créer un fichier .env à côté de ce fichier (voir .env.example).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fast_food_db
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - donnees_postgres:/var/lib/postgresql/data
+      # Exécutés une seule fois, à la création du volume (ordre alphabétique)
+      - ./sql/create.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+      - ./sql/insert.sql:/docker-entrypoint-initdb.d/02-insert.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d fast_food_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  backend:
+    build: ./fast_food_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    environment:
+      # Remplacent les valeurs de application.properties
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fast_food_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      SPRING_MAIL_HOST: mailhog
+      SPRING_MAIL_PORT: 1025
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    # Facultatif : APPLICATION_SECURITY_JWT_SECRET_KEY défini dans .env remplace la clé JWT
+    env_file:
+      - path: .env
+        required: false
+
+  frontend:
+    build:
+      context: ./fast_food_frontend
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  donnees_postgres:
